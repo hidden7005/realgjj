@@ -3031,9 +3031,13 @@ async function fetchNearbyBiz(){
   } catch (err) { console.warn('주변 매장 표시 오류:',err); }
 }
 function openNearbyGroup(list){
+  /* v0.096: 같은 건물(좌표가 완전히 같은 곳)에 모인 가게는 아무리 확대해도 한 묶음이라, 위치 대신 가게 정보를 바로 열기 */
+  const sameSpot = list.length > 1 && list.every(b => Number(b.lat) === Number(list[0].lat) && Number(b.lng) === Number(list[0].lng));
   sheet('<h2>'+(filterJjajangOnly?'이 주변 미등록 식당':'이 주변 식당')+'</h2><p class="sub">'+list.length+'개 식당을 확인할 수 있어요.</p>'+
     '<div style="margin-top:14px">'+list.map(b=>
-      `<button class="row" data-a="goBiz" data-id="${esc(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.road_addr||b.lot_addr||'주소 정보 없음')}</small><i>위치 보기</i></button>`
+      sameSpot
+        ? `<button class="row" data-a="openNearbyBiz" data-id="${esc(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.road_addr||b.lot_addr||'주소 정보 없음')}</small><i>보기</i></button>`
+        : `<button class="row" data-a="goBiz" data-id="${esc(b.id)}"><b>${esc(b.name)}</b><small>${esc(b.road_addr||b.lot_addr||'주소 정보 없음')}</small><i>위치 보기</i></button>`
     ).join('')+'</div>');
 }
 /* v0.084: 검색창을 비운 채 누르면 가까운 후보 간짜장 5곳 (내 위치가 있으면 내 위치, 없으면 지도 가운데 기준) */
